@@ -1,0 +1,14 @@
+<svg class="kota" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <g fill="#100f33">
+    {% set b = [(0,150,70),(70,120,54),(124,170,60),(184,110,48),(232,140,66),(298,90,44),(342,150,58),(400,125,52),(452,165,64),(516,100,46),(562,138,60),(622,176,56),(678,118,50),(842,130,58),(900,172,62),(962,112,50),(1012,146,66),(1078,96,48),(1126,158,74)] %}
+    {% for x, h, w in b %}<rect x="{{ x }}" y="{{ 240 - h }}" width="{{ w }}" height="{{ h }}"/>{% endfor %}
+    {# Tugu Pahlawan #}
+    <rect x="740" y="214" width="82" height="26"/>
+    <rect x="752" y="204" width="58" height="12"/>
+    <polygon points="766,206 772,92 778,44 781,10 784,44 790,92 796,206"/>
+  </g>
+  <g stroke="#26235c" stroke-width="1.4" fill="none"><line x1="775" y1="206" x2="777" y2="50"/><line x1="781" y1="206" x2="781" y2="30"/><line x1="787" y1="206" x2="785" y2="50"/></g>
+  <g fill="#ffb84d" opacity=".55">
+    {% for i in range(34) %}<rect x="{{ 12 + (i * 37) % 1160 }}" y="{{ 108 + (i * 53) % 110 }}" width="5" height="7"/>{% endfor %}
+  </g>
+</svg>

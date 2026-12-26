@@ -1,0 +1,20 @@
+{% macro ikon(n) -%}
+<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+{%- if n == 'kartu' %}<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M6.2 16c.6-1.6 1.7-2.3 2.8-2.3s2.2.7 2.8 2.3M14 10h4M14 13.5h3"/>
+{%- elif n == 'kalender' %}<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M16 14h.01"/>
+{%- elif n == 'kamera' %}<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>
+{%- elif n == 'dokumen' %}<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>
+{%- elif n == 'cek' %}<path d="M5 12.5l4.5 4.5L19 7.5"/>
+{%- elif n == 'awas' %}<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.01"/>
+{%- elif n == 'silang' %}<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>
+{%- elif n == 'unduh' %}<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>
+{%- elif n == 'cetak' %}<path d="M7 9V3.5h10V9M7 17H4.5v-7a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v7H17M7 14h10v6.5H7z"/>
+{%- elif n == 'keluar' %}<path d="M10 4H5.5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1H10M15 8l4 4-4 4M19 12H9"/>
+{%- elif n == 'panah' %}<path d="M5 12h14M13 6l6 6-6 6"/>
+{%- elif n == 'kunci' %}<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>
+{%- elif n == 'rumah' %}<path d="M4 11l8-7 8 7M6 10v10h12V10"/>
+{%- elif n == 'unggah' %}<path d="M12 16V5M7.5 9L12 4.5 16.5 9M5 20h14"/>
+{%- elif n == 'kereta' %}<rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 11h14M9 20l-2 1.5M15 20l2 1.5M8.5 16.5h.01M15.5 16.5h.01"/>
+{%- elif n == 'info' %}<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>
+{%- endif %}</svg>
+{%- endmacro %}

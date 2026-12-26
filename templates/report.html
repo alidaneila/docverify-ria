@@ -1,0 +1,101 @@
+{% extends "base.html" %}{% from "_ikon.html" import ikon %}{% block title %}Hasil pemeriksaan{% endblock %}{% block body %}
+{% set m = r.meta %}
+{% if not r.hari %}
+<div class="card"><h2>Dokumen tidak dapat diperiksa</h2>{% for t in r.temuan %}<div class="temuan ERROR"><div class="t">{{ t.judul }}</div><div class="d">{{ t.detail }}</div><div class="s">{{ t.saran }}</div></div>{% endfor %}
+<p><a class="btn" href="{{ url_for('beranda') }}">Kembali ke beranda</a></p></div>
+{% else %}
+{% if dec and dec.status == 'SIAP UPLOAD' %}{% set kls = '' %}{% set s1 = 'Siap upload' %}
+{% elif r.n_error > 0 or (dec and dec.manual_bermasalah) %}{% set kls = 'ERR' %}{% set s1 = 'Perlu revisi' %}
+{% else %}{% set kls = 'WARN' %}{% set s1 = 'Perlu cek manual' %}{% endif %}
+
+<div class="tiket {{ kls }}">
+  <div class="stub"><small>STATUS DOKUMEN</small><b>{{ s1 }}</b>
+    <small style="margin-top:8px">{{ ikon('kereta') }}</small></div>
+  <div class="utama">
+    <h1>{{ m.nama }}</h1>
+    <div class="meta"><span>{{ m.jabatan }}</span><span>NIPP {{ m.nipp }}</span><span>{{ m.periode }}</span><span>{{ m.n_halaman }} halaman</span><span>diproses {{ m.diproses }}</span></div>
+    <div class="hit">
+      <span class="k"><b data-count="{{ r.n_error }}">{{ r.n_error }}</b>wajib diperbaiki</span>
+      <span class="k"><b data-count="{{ r.n_warn }}">{{ r.n_warn }}</b>perlu dicek</span>
+      <span class="k"><b>{{ r.jumlah_kegiatan.get('PAGI',0) + r.jumlah_kegiatan.get('SIANG',0) + r.jumlah_kegiatan.get('MALAM',0) }}</b>hari dinas</span>
+      <span class="k"><b>{{ r.jumlah_kegiatan.get('LIBUR',0) }}</b>libur</span>
+      {% if r.jumlah_kegiatan.get('CUTI',0) %}<span class="k"><b>{{ r.jumlah_kegiatan.get('CUTI',0) }}</b>cuti</span>{% endif %}
+    </div>
+    {% if dec and dec.status == 'SIAP UPLOAD' %}<p class="muted" style="margin:10px 0 0">Dikonfirmasi {{ dec.waktu }}. Berkas disalin ke: {{ dec.berkas }}</p>
+    {% elif dec and dec.manual_bermasalah %}<p class="muted" style="margin:10px 0 0">Hasil cek manual: {% for x in dec.manual_bermasalah %}{{ x.tanggal }}{% if x.catatan %} ({{ x.catatan }}){% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+  </div>
+  <div class="aksi">
+    <a class="btn kecil sec" href="{{ url_for('revisi_txt', job=job) }}" target="_blank">{{ ikon('dokumen') }}Daftar revisi</a>
+    <a class="btn kecil sec" href="{{ url_for('csv_temuan', job=job) }}">{{ ikon('unduh') }}Unduh CSV</a>
+    <button class="btn kecil sec" type="button" onclick="window.print()">{{ ikon('cetak') }}Cetak</button>
+  </div>
+</div>
+
+<div class="card"><h2>Rangkaian {{ m.periode }}</h2>
+  <div class="kereta-bulan"><div class="rangkaian">{% include "_lok.html" %}
+    {% for h in r.hari %}{% set st = h.status if h.status != 'OK' else ('OFF' if h.shift in ['LIBUR','CUTI'] else 'OK') %}
+    <button type="button" class="gerbong {{ st }}" style="--i:{{ loop.index0 }}" data-tgl="{{ h.tanggal }}" title="{{ h.tgl_label }} &middot; {{ h.kegiatan }}"><i>{{ h.hari }}</i></button>{% endfor %}
+  </div></div>
+  <div class="legenda"><span><span class="titik OK"></span>Sesuai</span><span><span class="titik WARN"></span>Perlu dicek</span><span><span class="titik ERROR"></span>Perlu revisi</span><span><span class="titik OFF"></span>Libur / cuti</span><span>Klik gerbong untuk melompat ke temuan hari itu.</span></div>
+</div>
+
+<div class="empat">
+{% for k in krit %}<button type="button" class="kri {{ k.status }}" data-kri="{{ k.no }}" style="animation-delay:{{ loop.index0 * 80 }}ms">
+  <div class="ik">{{ ikon(['','kartu','kalender','kamera','dokumen'][k.no]) }}<span class="lencana {{ k.status }}">{{ 'Sesuai' if k.status=='OK' else ('Perlu revisi' if k.status=='ERROR' else 'Perlu dicek') }}</span></div>
+  <b>{{ k.no }}. {{ k.nama }}</b>
+  <span class="muted">{% if k.status=='OK' %}Tidak ada temuan otomatis{% else %}{% if k.n_error %}{{ k.n_error }} kesalahan{% endif %}{% if k.n_error and k.n_warn %}, {% endif %}{% if k.n_warn %}{{ k.n_warn }} perlu dicek{% endif %}{% endif %}</span>
+</button>{% endfor %}
+</div>
+
+<div class="card"><h2>Yang perlu diperbaiki atau dicek</h2>
+  <div class="saring">
+    <button type="button" class="chip aktif" data-lv="ALL">Semua</button>
+    <button type="button" class="chip" data-lv="ERROR">Wajib diperbaiki</button>
+    <button type="button" class="chip" data-lv="WARN">Perlu dicek</button>
+    <span class="muted" id="ket-saring"></span>
+  </div>
+  {% if not groups %}<p class="muted">Tidak ada temuan. Dokumen lolos seluruh pemeriksaan otomatis.</p>{% endif %}
+  {% for g in groups %}<div class="hari-g" id="tgl-{{ g.key or 'umum' }}"><div class="hd">{{ g.label }}</div>
+  {% for t in g.rows %}<div class="temuan {{ t.level }}" data-level="{{ t.level }}" data-kri="{{ t.kri }}">
+    <span class="lencana {{ t.level }}">{{ 'Wajib diperbaiki' if t.level=='ERROR' else 'Perlu dicek' }}</span><span class="kode">{{ t.kode }} &middot; halaman {{ t.halaman or '-' }}</span>
+    <div class="t">{{ t.judul }}</div><div class="d">{{ t.detail }}</div>{% if t.saran %}<div class="s">Saran: {{ t.saran }}</div>{% endif %}</div>{% endfor %}</div>{% endfor %}
+  <p class="muted hidden" id="kosong-saring">Tidak ada temuan untuk filter ini.</p>
+  {% if infos %}<details class="info"><summary>Catatan informasi ({{ infos|length }})</summary>{% for t in infos %}<div class="temuan"><span class="lencana INFO">Info</span> <span class="kode">{{ t.tgl_label }}</span><div class="t">{{ t.judul }}</div><div class="d">{{ t.detail }}</div></div>{% endfor %}</details>{% endif %}
+</div>
+
+<div class="card"><h2>Ringkasan per hari</h2><div class="tabel-geser"><table><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Status</th><th>Temuan</th><th>Terbaca dari foto</th></tr></thead><tbody>
+{% for h in r.hari %}{% set st = h.status if h.status != 'OK' else ('OFF' if h.shift in ['LIBUR','CUTI'] else 'OK') %}<tr id="row-{{ h.tanggal }}"><td>{{ h.tgl_label }}</td><td>{{ h.kegiatan }}</td>
+<td><span class="titik {{ st }}"></span>{{ {'OK':'Sesuai','WARN':'Perlu dicek','ERROR':'Perlu revisi','OFF':'Libur / cuti'}[st] }}</td><td>{{ h.n_temuan or '' }}</td>
+<td class="muted">{% if h.ocr_tanggal %}{{ h.ocr_tanggal }}{% endif %}{% if h.ocr_alamat %} &middot; {{ h.ocr_alamat }}{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+
+<form method="post" action="{{ url_for('konfirmasi', job=job) }}" class="card" id="f">
+<h2>Lembar cek cepat</h2>
+<p class="muted">Bagian yang tidak bisa dipastikan otomatis. Cukup lihat gambar, lalu centang hari yang fotonya bukan sedang bertugas (misalnya selfie) atau serah terimanya tidak terbaca. Klik gambar untuk memperbesar.</p>
+<div class="dua-kartu">
+{% if r.smartcard.ada %}<div><b>Smartcard</b><a href="{{ url_for('thumb', job=job, fn='smartcard.jpg') }}" target="_blank"><img src="{{ url_for('thumb', job=job, fn='smartcard.jpg') }}" height="170" alt="Smartcard"></a>
+<label class="cek"><input type="checkbox" name="cek_smartcard" value="1"><span>Nama, foto, masa berlaku, dan kategori sesuai</span></label></div>{% endif %}
+{% if r.daftar_hadir %}<div><b>Daftar hadir (jadwal bulan ini)</b><a href="{{ url_for('thumb', job=job, fn='daftar_hadir.jpg') }}" target="_blank"><img src="{{ url_for('thumb', job=job, fn='daftar_hadir.jpg') }}" height="170" alt="Daftar hadir"></a>
+<label class="cek"><input type="checkbox" name="cek_jadwal" value="1"><span>Nama ada dan jadwal sesuai label kegiatan</span></label></div>{% endif %}
+</div>
+<div class="sheet-grid">
+{% for h in r.hari if h.foto or h.bukti %}<div class="kartu-hari" id="kh-{{ h.tanggal }}">
+  <div class="tgl"><span>{{ h.tgl_label }} <span class="muted">&middot; {{ h.kegiatan }}</span></span><span class="lencana {{ h.status }}">{{ {'OK':'Sesuai','WARN':'Perlu dicek','ERROR':'Perlu revisi'}[h.status] }}</span></div>
+  <a href="{{ url_for('full_img', job=job, fn='p%02d_0.png'|format(h.page)) }}" target="_blank"><img src="{{ url_for('thumb', job=job, fn=(h.foto or h.bukti)) }}" height="170" alt="Foto {{ h.tgl_label }}"></a>
+  <div class="kanan">
+    {% if h.overlay %}<img src="{{ url_for('thumb', job=job, fn=h.overlay) }}" height="92" alt="Overlay">{% else %}<span class="muted">Bukti cuti</span>{% endif %}
+    {% if h.serah %}<a href="{{ url_for('full_img', job=job, fn='p%02d_1.png'|format(h.page)) }}" target="_blank"><img src="{{ url_for('thumb', job=job, fn=h.serah) }}" height="104" alt="Serah terima"></a>{% endif %}
+    <label class="flag"><input type="checkbox" name="bermasalah" value="{{ h.tanggal }}" class="flag-cb"> Tandai bermasalah</label>
+    <input type="text" name="catatan_{{ h.tanggal }}" placeholder="Catatan (opsional)">
+  </div></div>{% endfor %}
+</div>
+<div class="konfirmasi">
+<h3 style="margin-top:0">Konfirmasi</h3>
+{% if r.n_error > 0 %}<p class="muted">{{ ikon('kunci') }} Konfirmasi dikunci karena masih ada kesalahan otomatis. Perbaiki dokumen lalu unggah ulang.</p>{% endif %}
+<label class="cek"><input type="checkbox" name="cek_foto" value="1"><span>Semua foto menunjukkan personil sedang bertugas (bukan selfie)</span></label>
+<label class="cek"><input type="checkbox" name="cek_serah" value="1"><span>Tanggal pada semua serah terima terbaca jelas dan sesuai</span></label>
+<label class="cek"><input type="checkbox" name="ack_warn" value="1"><span>Saya sudah meninjau seluruh peringatan "perlu dicek" di atas</span></label>
+<p style="margin:14px 0 0"><button class="btn hijau" type="submit" id="go" {% if r.n_error > 0 or (dec and dec.status=='SIAP UPLOAD') %}disabled{% endif %}>{{ ikon('cek') }}<span id="go-t">Konfirmasi dokumen 100% benar</span></button></p>
+</div>
+</form>
+{% endif %}
+{% endblock %}

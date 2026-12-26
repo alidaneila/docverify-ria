@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% from "_ikon.html" import ikon %}{% block title %}Beranda{% endblock %}{% block body %}
+<div class="judul"><div>
+  <div class="jalur"><i></i>Selamat {{ waktu }}</div>
+  <h1>Periksa dokumen bulanan personil</h1>
+  <p>Unggah PDF laporan kegiatan IO. Sistem memeriksa empat kriteria dan menunjukkan letak kesalahan per tanggal.</p>
+</div></div>
+
+<div class="card"><div class="rute">
+  <div class="st"><b>1</b><span>Unggah</span><small>PDF laporan satu bulan</small></div>
+  <div class="st"><b>2</b><span>Periksa</span><small>sekitar 1&ndash;2 menit</small></div>
+  <div class="st"><b>3</b><span>Konfirmasi</span><small>siap diunggah ke cloud</small></div>
+</div></div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Unggah dokumen</h2>
+    <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" id="fu">
+      <label class="zona" id="zona">
+        <div class="dok"></div>
+        <div class="t1">Tarik berkas PDF ke sini</div>
+        <div class="t2">atau klik untuk memilih dari komputer</div>
+        <div class="berkas" id="berkas">{{ ikon('dokumen') }}<span id="nb"></span></div>
+        <input type="file" name="pdf" id="pdf" accept="application/pdf" required>
+      </label>
+      <div class="aksi-unggah">
+        <button class="btn" type="submit" id="kirim" disabled>{{ ikon('kereta') }}<span>Periksa dokumen</span></button>
+        <span class="muted">Berkas tidak dikirim ke internet.</span>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Yang diperiksa</h2>
+    <ul class="daftar-krit">
+      <li><span class="ic">{{ ikon('kartu') }}</span><div><b>Smartcard</b><span>Masih berlaku dan sesuai jabatan</span></div></li>
+      <li><span class="ic">{{ ikon('kalender') }}</span><div><b>Jadwal bulan ini</b><span>Satu halaman per hari, label kegiatan, bukti cuti</span></div></li>
+      <li><span class="ic">{{ ikon('kamera') }}</span><div><b>Foto kegiatan</b><span>Tanggal, nama jalan, lokasi, dan foto yang dipakai ulang</span></div></li>
+      <li><span class="ic">{{ ikon('dokumen') }}</span><div><b>Serah terima</b><span>Ada, terbaca, dan tidak buram</span></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="card"><h2>Riwayat pemeriksaan</h2>
+{% if jobs %}<div class="tabel-geser"><table><thead><tr><th>Personil</th><th>Periode</th><th>Status</th><th>Wajib diperbaiki</th><th>Perlu dicek</th><th></th></tr></thead><tbody>
+{% for j in jobs %}<tr><td><b>{{ j.meta.nama }}</b><br><span class="muted">{{ j.meta.jabatan }} &middot; {{ j.meta.nipp }}</span></td><td>{{ j.meta.periode }}</td>
+<td><span class="lencana {% if j.status=='SIAP UPLOAD' %}OK{% elif 'REVISI' in j.status %}ERROR{% else %}WARN{% endif %}">{{ j.status }}</span></td>
+<td>{{ j.n_error }}</td><td>{{ j.n_warn }}</td><td><a class="btn kecil sec" href="{{ url_for('job', job=j.id) }}">Buka</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="kosong"><div style="max-width:320px;margin:0 auto">{% include "_kereta.html" %}</div><p>Belum ada pemeriksaan. Unggah PDF pertama Anda di atas.</p></div>{% endif %}
+</div>
+{% endblock %}

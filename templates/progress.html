@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Memeriksa dokumen{% endblock %}{% block body %}
+<div class="judul"><div><div class="jalur"><i></i>Sedang berjalan</div><h1>Memeriksa dokumen</h1><p>Kereta sedang melintasi dokumen Anda. Jangan tutup jendela terminal selama proses.</p></div></div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div><div class="persen"><span id="pct">0</span>%</div><div class="muted" id="msg">Menyiapkan...</div></div>
+    <div class="muted">Waktu berjalan: <b id="wk">0</b> detik</div>
+  </div>
+  <div class="jalan-progres" id="jp" style="--p:0">
+    <div class="rel-p"></div>
+    <div class="kereta-p">{% include "_kereta.html" %}</div>
+  </div>
+  <div class="ujung"><span>Mulai</span><span>Laporan siap</span></div>
+  <ul class="tahap" id="tahap">
+    <li data-at="2"><span class="bt">&#10003;</span>Membaca struktur PDF</li>
+    <li data-at="5"><span class="bt">&#10003;</span>Memeriksa foto dan serah terima per hari</li>
+    <li data-at="88"><span class="bt">&#10003;</span>Mencari foto yang dipakai ulang</li>
+    <li data-at="92"><span class="bt">&#10003;</span>Membaca smartcard</li>
+    <li data-at="96"><span class="bt">&#10003;</span>Menyusun laporan</li>
+  </ul>
+</div>
+<script>window.PROGRESS_URL="{{ url_for('api_progress', job=job) }}";</script>
+{% endblock %}

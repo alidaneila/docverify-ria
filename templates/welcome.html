@@ -1,0 +1,41 @@
+{% from "_ikon.html" import ikon %}<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selamat datang | Verifikasi Dokumen IO - PT KAI DAOP 8 Surabaya</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}"></head>
+<body>
+<div class="sambutan" id="sambutan">
+  <section class="panggung" aria-hidden="true">
+    <div class="matahari"></div>
+    <div class="garis g1"></div><div class="garis g2"></div><div class="garis g3"></div>
+    <div class="awan" style="top:60%;width:150px;animation-duration:70s;animation-delay:-10s"></div>
+    <div class="awan" style="top:70%;width:110px;animation-duration:90s;animation-delay:-40s"></div>
+    {% include "_kota.html" %}
+    <div class="tanah"></div><div class="jalur-rel"></div>
+    <div class="kereta-lintas">{% include "_kereta.html" %}</div>
+    <div class="tagline">
+      <small>PT Kereta Api Indonesia (Persero) &middot; DAOP 8 Surabaya</small>
+      <h2>Data rapi,<br><em>perjalanan aman.</em></h2>
+      <p>Periksa dokumen kegiatan personil dengan lebih cepat dan teliti sebelum diunggah ke cloud.</p>
+    </div>
+  </section>
+  <section class="sapa">
+    <div class="isi">
+      <img class="logo" src="{{ url_for('static', filename='img/kai-logo.png') }}" alt="PT Kereta Api Indonesia (Persero)">
+      <div class="salam"><i></i>Selamat {{ waktu }}</div>
+      <h1>Selamat datang di Sistem Verifikasi Dokumen IO</h1>
+      <p>Alat bantu untuk memeriksa laporan kegiatan personil bulanan, dan menunjukkan bagian mana yang perlu diperbaiki sebelum diunggah.</p>
+      <ul class="tiga">
+        <li><b>1</b><span>Unggah PDF laporan bulanan personil</span></li>
+        <li><b>2</b><span>Lihat temuan, lengkap dengan tanggal dan saran perbaikan</span></li>
+        <li><b>3</b><span>Konfirmasi bila dokumen sudah 100% benar</span></li>
+      </ul>
+      <form method="post" action="{{ url_for('masuk') }}" id="fm">
+        <button class="btn masuk" type="submit">{% if sudah %}Lanjutkan{% else %}Masuk ke aplikasi{% endif %} {{ ikon('panah') }}</button>
+      </form>
+      <div class="catatan">{{ ikon('kunci') }}<span>Tidak perlu akun atau kata sandi. Data hanya diproses di komputer ini.</span></div>
+    </div>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
