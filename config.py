@@ -2,8 +2,9 @@
 import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")             # hasil pemeriksaan (lokal, tidak dikirim ke mana pun)
-SIAP_UPLOAD_DIR = os.path.join(BASE_DIR, "siap_upload")  # PDF yang sudah dikonfirmasi 100% benar
+STORAGE = os.environ.get("STORAGE_DIR", BASE_DIR)
+DATA_DIR = os.path.join(STORAGE, "data")
+SIAP_UPLOAD_DIR = os.path.join(STORAGE, "siap_upload")
 DAOP = "DAOP 8 Surabaya"
 
 # Lokasi program tesseract (wajib diisi di Windows bila tidak ada di PATH), contoh:

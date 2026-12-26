@@ -1,0 +1,4 @@
+data/
+siap_upload/
+*.pdf
+__pycache__/
