@@ -18,18 +18,6 @@ from verifier.checks import run_verification
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "ganti-dengan-kunci-acak")
 app.config["MAX_CONTENT_LENGTH"] = 300 * 1024 * 1024
-import hmac
-
-@app.before_request
-def cek_sandi():
-    pw = os.environ.get("APP_PASSWORD")
-    if not pw:
-        if os.environ.get("RAILWAY_ENVIRONMENT_NAME"):
-            return Response("APP_PASSWORD belum diset", 503)
-        return None  # lokal tetap tanpa password
-    auth = request.authorization
-    if not auth or not hmac.compare_digest((auth.password or "").encode(), pw.encode()):
-        return Response("Perlu login", 401, {"WWW-Authenticate": 'Basic realm="IO"'})
 os.makedirs(config.DATA_DIR, exist_ok=True)
 os.makedirs(config.SIAP_UPLOAD_DIR, exist_ok=True)
 
